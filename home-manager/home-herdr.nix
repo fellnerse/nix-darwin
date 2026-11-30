@@ -73,6 +73,7 @@
         "HB_NAME=whatsanalyze"
         "HB_CWD=/root/projects/whatsanalyze"
         "HB_PROMPT_FILE=${./scripts/heartbeat-whatsanalyze.md}"
+        "HB_MODEL=gemini-4-neon-high"
         "HB_MAIL_FROM=whatsanalyze@sheep-it.sebastianfellner.de"
         "HB_MAIL_TO=hey@sebastianfellner.de"
       ];

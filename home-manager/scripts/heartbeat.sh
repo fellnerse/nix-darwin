@@ -1,6 +1,6 @@
 # Scheduled agent check (replaces herdr-mobile's heartbeats). Runs agy (Antigravity CLI) headless;
 # stays silent on HEARTBEAT_OK, otherwise opens the conversation as a herdr-app tab
-# and emails the answer. Configured via HB_NAME, HB_CWD, HB_PROMPT_FILE, HB_MAIL_FROM, HB_MAIL_TO.
+# and emails the answer. Configured via HB_NAME, HB_CWD, HB_PROMPT_FILE, HB_MAIL_FROM, HB_MAIL_TO (optional: HB_MODEL).
 
 # agy and herdr-core live outside nix; gh/git for the PRs the agent opens
 export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH"
@@ -11,9 +11,12 @@ out="$state/last.txt"
 mkdir -p "$state"
 cd "$HB_CWD"
 
+agy_args=(--dangerously-skip-permissions --print-timeout 1h --output-format json)
+[ -n "${HB_MODEL:-}" ] && agy_args+=(--model "$HB_MODEL")
+
 for attempt in 1 2 3; do
   rc=0
-  agy --dangerously-skip-permissions --print-timeout 1h --output-format json \
+  agy "${agy_args[@]}" \
     -p "$(<"$HB_PROMPT_FILE")" >"$json" 2>"$state/last.err" || rc=$?
   if [ "$rc" -eq 0 ] && [ "$(jq -r .status "$json" 2>/dev/null)" != SUCCESS ]; then rc=1; fi
   # retry only Google being overloaded (429), not a used-up quota (that one says when it resets)
@@ -52,15 +55,40 @@ if [ -n "$conv" ]; then
   addr=$(herdr-core run --json --bg --no-parent --keep --name "hb-$HB_NAME-$(date +%m%d-%H%M)" \
     --cwd "$HB_CWD" "${labels[@]}" agy --conversation "$conv" | jq -r .address)
   tab="🩺 heartbeat $(date '+%m-%d %H:%M')"
-  # the app adds the tab on its own shortly after; then name it. Version-checked, so retry on a race.
-  for _ in $(seq 15); do
+  tid="tb$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+  pid="p$(od -An -tx1 -N16 /dev/urandom | tr -d ' \n')"
+  # Insert the tab directly into herdr-app's layout doc (or rename it if a connected
+  # client already adopted $addr). Version-checked, so retry on concurrent writes.
+  placed=0
+  for _ in 1 2 3 4 5; do
+    req=$(layout | jq -c --arg t "$addr" --arg n "$tab" --arg s "$space" --arg tid "$tid" --arg pid "$pid" '
+      .result | select(.value.spaces? and (.value.spaces | length > 0)) |
+      if any(.value.spaces[]?.tabs[]?; any(.. | .terminal? // empty; . == $t)) then
+        {version, value: (.value | .spaces[].tabs[] |= (if any(.. | .terminal? // empty; . == $t) then .name = $n else . end))}
+      else
+        ($s | if . != "" then . else null end) as $sid |
+        {
+          version,
+          value: (.value | .spaces |= (
+            if ($sid != null) and any(.[]; .id == $sid) then
+              map(if .id == $sid then .tabs += [{id: $tid, name: $n, root: {id: $tid, type: "row", children: [{id: $pid, type: "block", content: {terminal: $t}}]}}] else . end)
+            else
+              .[0].tabs += [{id: $tid, name: $n, root: {id: $tid, type: "row", children: [{id: $pid, type: "block", content: {terminal: $t}}]}}]
+            end
+          ))
+        }
+      end')
+    if [ -n "$req" ] && layout "$req" | jq -e '.result' >/dev/null; then
+      placed=1
+      break
+    fi
     sleep 1
-    req=$(layout | jq -c --arg t "$addr" --arg n "$tab" '.result | select(
-        any(.value.spaces[]?.tabs[]?; any(.. | .terminal? // empty; . == $t))) |
-      {version, value: (.value | .spaces[].tabs[] |= (if any(.. | .terminal? // empty; . == $t) then .name = $n else . end))}')
-    if [ -n "$req" ] && layout "$req" | jq -e '.result' >/dev/null; then break; fi
   done
-  echo "opened herdr-app tab '$tab' ($addr)"
+  if [ "$placed" -eq 1 ]; then
+    echo "opened herdr-app tab '$tab' ($addr)"
+  else
+    echo "started terminal $addr, but failed to add herdr-app tab '$tab'" >&2
+  fi
 fi
 
 key_file="$HOME/.config/heartbeat/resend-api-key"
