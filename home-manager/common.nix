@@ -10,7 +10,7 @@
   # Common packages
   home.packages = with pkgs; [
     nix-your-shell
-    unstable.gemini-cli
+    unstable.antigravity-cli
     unstable.uv
     unstable.ty
     nixd # nix language server used by zeditor
