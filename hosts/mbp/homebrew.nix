@@ -29,6 +29,7 @@
     "imageoptim"
     "jetbrains-toolbox"
     "maccy"
+    "localsend"
     "obsidian"
     "okta-verify"
     "signal"

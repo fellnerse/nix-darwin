@@ -1,4 +1,9 @@
-{ config, pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 {
   # herdr is the Debian LXC (VMID 101, PVE) running the coding-agent runtime -
   # see docs/infrastructure/herdr-server.md. No nix-darwin/NixOS here, just a
@@ -55,12 +60,22 @@
     `https://herdr.tail401ae4.ts.net:8450/<yyyy-mm-dd>-<topic>/<file>` (served by `tailscale serve`, tailnet only).
     - Copy only the result, never secrets, `.env` files or whole repos - everything in `/root/share` is readable from the tailnet.
     - URL-encode spaces and special characters in the link.
+    - To receive a photo or file from the user's iPhone, use the Tailscale share sheet and select `herdr`; files arrive in `/root/phone-inbox/`.
   '';
 
   # The folder `tailscale serve --https=8450 /root/share` publishes; tailscaled keeps that serve config itself
   home.activation.phoneShareDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    mkdir -p /root/share
+    mkdir -p /root/share /root/phone-inbox
   '';
+  systemd.user.services.taildrop = {
+    Unit.Description = "Receive Tailscale Taildrop files into /root/phone-inbox";
+    Service = {
+      ExecStart = "/usr/bin/tailscale file get --loop --conflict=rename /root/phone-inbox";
+      Restart = "on-failure";
+      RestartSec = "10s";
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
 
   # Daily whatsanalyze prod check via agy, ex herdr-mobile heartbeat. Silent on HEARTBEAT_OK;
   # otherwise a herdr-app tab + email (needs ~/.config/heartbeat/resend-api-key, chmod 600).

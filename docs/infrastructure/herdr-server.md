@@ -79,7 +79,13 @@ ssh herdr.tail "tailscale serve status"
 ssh herdr.tail "tailscale serve reset"
 ```
 
-### Phone Share Folder (Port 8450)
+### Phone-to-Herdr Inbox (Taildrop)
+
+Herdr runs `tailscale file get --loop --conflict=rename /root/phone-inbox` as a lingering systemd user service. Send a photo or file from the iPhone share sheet: **Share → Tailscale → herdr**. Received files land in `/root/phone-inbox`; name collisions are renamed, not overwritten. This folder is deliberately separate from `/root/share` and is not published by Tailscale Serve.
+
+Taildrop transfers are end-to-end encrypted over the tailnet. Taildrop is currently alpha and must be enabled in the Tailscale admin console under **General → Send Files**. See [Tailscale Taildrop](https://tailscale.com/docs/features/taildrop).
+
+### Herdr-to-phone Share Folder (Port 8450)
 
 Agents hand files to the phone by copying them into `/root/share/<date>-<topic>/` and printing
 `https://herdr.tail401ae4.ts.net:8450/<date>-<topic>/<file>`. The global `CLAUDE.md` tells them so
