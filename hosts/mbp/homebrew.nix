@@ -32,6 +32,7 @@
     "localsend"
     "obsidian"
     "okta-verify"
+    "stablyai/orca/orca" # Orca ADE (parallel coding agents in worktrees); bare "orca" is an unrelated plotly cask
     "signal"
     "slack"
     "spotify"
