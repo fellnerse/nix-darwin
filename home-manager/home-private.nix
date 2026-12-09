@@ -19,6 +19,15 @@
     email = "hey@sebastianfellner.de";
   };
 
+  # Let Claude Code commit/push (incl. straight to main) without the auto mode
+  # classifier blocking it; narrow allow rules skip the classifier.
+  claude.settings.permissions.allow = [
+    "Bash(git add *)"
+    "Bash(git commit *)"
+    "Bash(git push)"
+    "Bash(git push *)"
+  ];
+
   #  #currently broken
   #  programs.ghostty = {
   #    enable = true;
