@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a nix-darwin + home-manager configuration for an Apple Silicon MacBook Pro, plus a standalone home-manager profile for `herdr` (a Debian LXC on the home Proxmox server - see `docs/infrastructure/herdr-server.md`). It manages system configuration, user dotfiles, and package installations declaratively through Nix flakes.
 
+## Git workflow
+
+Only the owner works on this repo: commit and push straight to `main`. No pull requests, no feature branches.
+
 ## Common Commands
 
 ```bash
