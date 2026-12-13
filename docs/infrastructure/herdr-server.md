@@ -56,6 +56,7 @@ Authorized public keys in `/root/.ssh/authorized_keys` on `herdr`:
 - `sefe@LT6V46LXXQ` (laptop primary key, `~/.ssh/id_rsa.pub`)
 - `private@LT6V46LXXQ` (laptop private profile key)
 - `root@pve` (PVE cluster key)
+- `herdr-mobile` (phone)
 
 ---
 
