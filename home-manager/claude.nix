@@ -49,7 +49,7 @@ in
     };
 
     home.packages = with pkgs; [
-      unstable.claude-code
+      master.claude-code
       nodejs_24 # needed for context7, as it runs with npx
     ];
 

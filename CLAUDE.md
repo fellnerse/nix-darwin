@@ -20,6 +20,7 @@ mise run user           # Switch home-manager for current user
 mise run deploy-herdr   # Deploy home-manager profile to herdr from GitHub
 mise run update         # Update all flake inputs
 mise run update-unstable    # Update only nixpkgs-unstable
+mise run update-claude      # Update claude-code (from nixpkgs master)
 mise run gc             # Garbage collect old generations
 ```
 

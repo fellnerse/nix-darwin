@@ -6,6 +6,10 @@ run = "nix flake update"
 description = "Update only nixpkgs-unstable"
 run = "nix flake update nixpkgs-unstable"
 
+[tasks.update-claude]
+description = "Update claude-code (nixpkgs-master input)"
+run = "nix flake update nixpkgs-master"
+
 [tasks.update-home-manager]
 description = "Update home-manager input"
 run = "nix flake update home-manager"

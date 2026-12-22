@@ -6,6 +6,8 @@
     # how to use stable and unstable at the same time
     # https://nixos.wiki/wiki/Flakes#Importing_packages_from_multiple_channels
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # only for fast-moving packages (claude-code) that land on master days before unstable
+    nixpkgs-master.url = "github:nixos/nixpkgs/master";
     nix-darwin.url = "github:LnL7/nix-darwin/nix-darwin-26.05";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager.url = "github:nix-community/home-manager/release-26.05";
@@ -89,6 +91,10 @@
           in
           {
             unstable = import inputs.nixpkgs-unstable {
+              inherit system;
+              config.allowUnfree = true;
+            };
+            master = import inputs.nixpkgs-master {
               inherit system;
               config.allowUnfree = true;
             };
