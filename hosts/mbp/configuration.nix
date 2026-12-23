@@ -23,6 +23,9 @@
         "flakes"
       ];
       warn-dirty = false;
+      # Auto-GC during builds when free disk drops below 20 GB, until 50 GB is free
+      min-free = 20 * 1024 * 1024 * 1024;
+      max-free = 50 * 1024 * 1024 * 1024;
       substituters = [
         "https://nix-community.cachix.org"
         "https://tweag-nickel.cachix.org"
@@ -42,6 +45,13 @@
       # Optional: Pin 'nixpkgs' to your flake's stable input too
       # This ensures 'nix shell nixpkgs#pkg' uses your local lockfile version
       nixpkgs.flake = inputs.nixpkgs;
+
+      # Shared root flake: projects use `inputs.root.url = "flake:root"` and
+      # `inputs.nixpkgs.follows = "root/nixpkgs"` so nixpkgs is pinned in one place
+      root.to = {
+        type = "path";
+        path = "/Users/sefe/.config/nix-darwin";
+      };
     };
   };
   # The default Nix build user group ID was changed from 30000 to 350.
